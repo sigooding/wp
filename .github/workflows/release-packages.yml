@@ -1,0 +1,37 @@
+name: Publish WordPress updates
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: wordpress-auto-release
+  cancel-in-progress: true
+jobs:
+  packages:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build versioned theme and plugin ZIPs
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: python3 scripts/build-release-packages.py --output "$RUNNER_TEMP/packages" --run-number "$RUN_NUMBER" --run-attempt "$RUN_ATTEMPT"
+      - name: Publish release with both packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.sha }}
+          RUN_NUMBER: ${{ github.run_number }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          current=$(gh api repos/${{ github.repository }}/commits/main --jq .sha)
+          if [[ "$current" != "$COMMIT" ]]; then
+            echo 'Main has advanced; refusing to publish an outdated release.' >&2
+            exit 1
+          fi
+          tag="wp-auto-${RUN_NUMBER}-${RUN_ATTEMPT}"
+          gh release create "$tag" "$RUNNER_TEMP"/packages/*.zip --target "$COMMIT" --title "WordPress update ${RUN_NUMBER}.${RUN_ATTEMPT}" --notes "Automated WordPress packages for commit ${COMMIT}."

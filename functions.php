@@ -73,3 +73,7 @@ require_once get_template_directory() . '/inc/portal-shortcodes.php';
 require_once get_template_directory() . '/inc/b2b.php';
 require_once get_template_directory() . '/inc/elementor-demo-layouts.php';
 require_once get_template_directory() . '/inc/demo-import.php';
+
+// Release updates work while the theme is active; see readme.txt for publishing.
+require_once get_template_directory() . '/inc/github-updates.php';
+new Nexora_GitHub_Updates( 'theme', get_template(), 'aqara-trade-theme' );

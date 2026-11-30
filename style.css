@@ -78,3 +78,18 @@ html[data-nexora-theme="dark"] body{color-scheme:dark}
 
 /* Print stylesheet: clean product sheets and comparisons */
 @media print{.site-header,.site-footer,.portal-topbar,.nexora-sample-notice,.breadcrumbs,.nexora-product-inquiry{display:none!important}body{background:#fff!important;color:#000!important}.shell,.content-page{width:100%!important;max-width:none!important;padding:0!important}}
+
+/* WordPress primary-menu submenus (Max Mega Menu supplies its own styles). */
+body:not(.nexora-has-megamenu) .portal-nav li{position:relative}
+body:not(.nexora-has-megamenu) .portal-nav .submenu-toggle{border:0;background:transparent;color:inherit;cursor:pointer;padding:8px;font-size:12px}
+body:not(.nexora-has-megamenu) .portal-nav .submenu-toggle:focus-visible{outline:2px solid #245b49;outline-offset:2px}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu{display:none;position:absolute;top:100%;left:0;z-index:30;min-width:200px;list-style:none;margin:0;padding:8px;background:#fff;border:1px solid #e4ebe6;border-radius:6px;box-shadow:0 8px 20px #0002}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu li{padding:0;border:0}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu a{display:inline-block;padding:10px}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu .sub-menu{top:0;left:100%}
+body:not(.nexora-has-megamenu) .portal-nav li:not(.submenu-ready):hover > .sub-menu,body:not(.nexora-has-megamenu) .portal-nav li:not(.submenu-ready):focus-within > .sub-menu,body:not(.nexora-has-megamenu) .portal-nav li.submenu-open > .sub-menu{display:block}
+@media(max-width:800px){
+ body:not(.nexora-has-megamenu) .portal-nav .sub-menu,body:not(.nexora-has-megamenu) .portal-nav .sub-menu .sub-menu{display:block;position:static;min-width:0;margin:4px 0 0 10px;padding:0 0 0 8px;border:0;border-left:1px solid #e4ebe6;border-radius:0;box-shadow:none}
+ body:not(.nexora-has-megamenu) .portal-nav .submenu-ready > .sub-menu{display:none}
+ body:not(.nexora-has-megamenu) .portal-nav .submenu-ready.submenu-open > .sub-menu{display:block}
+}
