@@ -85,6 +85,9 @@ function nexora_trade_admin_bar( $wp_admin_bar ) {
     if ( $front && nexora_plugin_active( 'elementor' ) ) {
         $wp_admin_bar->add_node( array( 'parent' => 'nexora-portal', 'id' => 'nexora-portal-home', 'title' => __( 'Edit homepage (Elementor)', 'nexora-trade' ), 'href' => admin_url( 'post.php?post=' . $front . '&action=elementor' ) ) );
     }
+    if ( class_exists( 'Nexora_GitHub_Updater' ) && ( current_user_can( 'update_themes' ) || current_user_can( 'update_plugins' ) ) ) {
+        $wp_admin_bar->add_node( array( 'parent' => 'nexora-portal', 'id' => 'nexora-portal-updates', 'title' => __( 'Check for GitHub updates', 'nexora-trade' ), 'href' => Nexora_GitHub_Updater::manual_check_url( 'updates' ) ) );
+    }
 }
 add_action( 'admin_bar_menu', 'nexora_trade_admin_bar', 80 );
 

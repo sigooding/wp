@@ -21,12 +21,17 @@ function nexora_trade_setup() {
 add_action( 'after_setup_theme', 'nexora_trade_setup' );
 
 function nexora_trade_assets() {
+    $theme_version = wp_get_theme( get_template() )->get( 'Version' );
+    if ( ! $theme_version ) { $theme_version = '2.8.0'; }
     $webfonts = get_theme_mod( 'nexora_load_webfonts', true ) && 'modern' === get_theme_mod( 'nexora_font_style', 'modern' );
     if ( $webfonts ) { wp_enqueue_style( 'nexora-trade-fonts', 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap', array(), null ); }
-    wp_enqueue_style( 'nexora-trade-style', get_stylesheet_uri(), array(), '2.8.0' );
-    wp_enqueue_style( 'nexora-trade-demo', get_template_directory_uri() . '/assets/elementor-demo.css', array( 'nexora-trade-style' ), '2.8.0' );
-    wp_enqueue_script( 'nexora-trade-navigation', get_template_directory_uri() . '/assets/navigation.js', array(), '2.8.0', true );
-    wp_enqueue_script( 'nexora-trade-compat', get_template_directory_uri() . '/assets/compatibility.js', array(), '2.8.0', true );
+    wp_enqueue_style( 'nexora-trade-style', get_template_directory_uri() . '/style.css', array(), $theme_version );
+    wp_enqueue_style( 'nexora-trade-demo', get_template_directory_uri() . '/assets/elementor-demo.css', array( 'nexora-trade-style' ), $theme_version );
+    if ( is_child_theme() ) {
+        wp_enqueue_style( 'nexora-trade-child', get_stylesheet_uri(), array( 'nexora-trade-style', 'nexora-trade-demo' ), wp_get_theme()->get( 'Version' ) ?: $theme_version );
+    }
+    wp_enqueue_script( 'nexora-trade-navigation', get_template_directory_uri() . '/assets/navigation.js', array(), $theme_version, true );
+    wp_enqueue_script( 'nexora-trade-compat', get_template_directory_uri() . '/assets/compatibility.js', array(), $theme_version, true );
 }
 add_action( 'wp_enqueue_scripts', 'nexora_trade_assets' );
 
@@ -65,6 +70,7 @@ function nexora_trade_copyright() {
 }
 
 require_once get_template_directory() . '/inc/compat.php';
+require_once get_template_directory() . '/inc/settings-migration.php';
 require_once get_template_directory() . '/inc/branding.php';
 require_once get_template_directory() . '/inc/dark-mode.php';
 require_once get_template_directory() . '/inc/customizer.php';
@@ -76,4 +82,4 @@ require_once get_template_directory() . '/inc/demo-import.php';
 
 // Release updates work while the theme is active; see readme.txt for publishing.
 require_once get_template_directory() . '/inc/github-updates.php';
-new Nexora_GitHub_Updates( 'theme', get_template(), 'aqara-trade-theme' );
+new Nexora_GitHub_Updater( 'theme', get_template(), 'aqara-trade-theme', wp_get_theme( get_template() )->get( 'Version' ) ?: '2.8.0' );

@@ -79,9 +79,18 @@ The theme alone does not restrict access. Configure a suitable membership/access
 
 GitHub updates
 --------------
-The active theme and active Aqara Partner Resources plugin check the latest published release of the public sigooding/wp GitHub repository for updates. Newer versions appear in Dashboard > Updates (and in the relevant Themes/Plugins screen); use the normal WordPress update buttons. Update checks are cached for up to an hour. If GitHub is unavailable or rate-limits requests, WordPress keeps working and retries later. The updater does not use unreleased commits or prereleases, and it does not support private repositories. An inactive plugin or inactive theme cannot run its own update checker; activate it to check for updates.
+The active theme and active Aqara Partner Resources plugin check the latest published release of the public sigooding/wp GitHub repository for updates.
+- Plugins screen (Plugins > Installed Plugins): shows "Enable auto-updates" in the Automatic Updates column, a "Check for updates" link under the plugin description, and an "Update now" notice whenever a newer GitHub release is published.
+- Themes screen (Appearance > Themes): click the Aqara Trade Partner Portal theme card to open Theme Details, where "Enable auto-updates" and "Check for GitHub updates" appear alongside any available update banner.
+- Dashboard > Updates: clicking "Check again" clears the 1-hour GitHub release cache and checks immediately.
 
-To enable this on an existing site, first manually install versions containing the updater. Back up the site before updating; WordPress replaces the theme/plugin files, so keep customisations in a child theme or separate plugin.
+Update checks are cached for up to an hour (with a 5-minute retry backoff if GitHub is unreachable or rate-limited). The updater does not use unreleased commits or prereleases, and it does not support private repositories. An inactive plugin or inactive theme cannot run its own update checker; keep it active to check for updates.
+
+Keeping your WordPress changes across updates
+---------------------------------------------
+- Pages (including Elementor layouts), posts, WooCommerce products, media uploads, menus, Resources and Firmware live in the WordPress database and are not overwritten by theme or plugin updates.
+- Customizer options (Trade Portal Options), logos, menu location assignments and Additional CSS are tied by WordPress to the active theme folder name. The updater now keeps your existing installation folder even during manual ZIP uploads ("Add New > Upload Theme / Upload Plugin" -> "Replace active with uploaded"), backs up your settings independently of the folder name, and automatically migrates your previous Customizer settings, logos, menus and Additional CSS if the theme was previously installed under a different folder name (such as wp-main).
+- Do not edit PHP, CSS or JS files directly in Appearance > Theme File Editor or Plugins > Plugin File Editor: WordPress replaces the theme and plugin directories on every update. Put CSS overrides in Appearance > Customize > Additional CSS, or create a Child Theme (Template: aqara-trade-theme) — the parent theme automatically loads its own stylesheet before your child theme's style.css.
 
 Once this workflow is merged into main, each push to main automatically builds both ZIPs and publishes a GitHub release. It adds the workflow run number and attempt to each component's three-part base version in the packaged files, so both receive an update on every release. Source versions stay unchanged; if you change a base version in the source, increase it and keep APR_VERSION equal to the plugin header. Do not decrease base versions. The updater only checks the latest full release; avoid publishing a manual release without both correctly versioned ZIPs. Enable auto-updates for the theme and plugin in WordPress to install future updates automatically. The first installation remains manual. GitHub Actions must be enabled with permission to write repository contents.
 
