@@ -54,3 +54,7 @@ function apr_assets() {
     ) );
 }
 add_action( 'wp_enqueue_scripts', 'apr_assets' );
+
+// The companion plugin can update independently of the theme while active.
+require_once APR_DIR . 'includes/github-updates.php';
+new Nexora_GitHub_Updates( 'plugin', plugin_basename( APR_FILE ), 'aqara-partner-resources' );

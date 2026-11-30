@@ -42,3 +42,5 @@ web server level (instructions in Help & Setup). Test while logged out.
 == Sample content ==
 Everything created by "Create sample content" is prefixed SAMPLE and can be removed in one click.
 Replace with official Aqara documents, release notes and product data before launch.
+
+GitHub updates: while this plugin is active it checks published releases of the public sigooding/wp repository. Install a version containing the updater manually first; later, newer packaged releases appear in the normal WordPress update screens. See the theme readme for release and packaging instructions. Back up before updating.

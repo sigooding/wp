@@ -76,3 +76,23 @@ The theme alone does not restrict access. Configure a suitable membership/access
 * Contrast fixes (breadcrumbs, text links, logout link) and WooCommerce button colour override fix.
 * COMPANION PLUGIN: install "Aqara Partner Resources" for the resource library, partner-only downloads,
   firmware notes, product spec fields, comparison and enquiry list. See its readme.
+
+GitHub updates
+--------------
+The active theme and active Aqara Partner Resources plugin check the latest published release of the public sigooding/wp GitHub repository for updates. Newer versions appear in Dashboard > Updates (and in the relevant Themes/Plugins screen); use the normal WordPress update buttons. Update checks are cached for up to an hour. If GitHub is unavailable or rate-limits requests, WordPress keeps working and retries later. The updater does not use unreleased commits or prereleases, and it does not support private repositories. An inactive plugin or inactive theme cannot run its own update checker; activate it to check for updates.
+
+To enable this on an existing site, first manually install versions containing the updater. Back up the site before updating; WordPress replaces the theme/plugin files, so keep customisations in a child theme or separate plugin.
+
+Once this workflow is merged into main, each push to main automatically builds both ZIPs and publishes a GitHub release. It adds the workflow run number and attempt to each component's three-part base version in the packaged files, so both receive an update on every release. Source versions stay unchanged; if you change a base version in the source, increase it and keep APR_VERSION equal to the plugin header. Do not decrease base versions. The updater only checks the latest full release; avoid publishing a manual release without both correctly versioned ZIPs. Enable auto-updates for the theme and plugin in WordPress to install future updates automatically. The first installation remains manual. GitHub Actions must be enabled with permission to write repository contents.
+
+Why the visible menu may not appear in Appearance > Menus
+--------------------------------------------------------
+If no menu is assigned to Primary navigation, the header renders built-in fallback links (Home, Products, Technical, Marketing, Training, Downloads, News and Support). These links are theme code, not a saved WordPress menu. The two footer columns also have built-in fallback links unless their respective menu locations are assigned. Create a menu in Appearance > Menus, add the desired pages or custom links, and assign it to Primary navigation. Create/assign menus to Footer: Explore and Footer: Partner resources to replace the footer links. On sites where the Menus screen is hidden, use Appearance > Customize > Menus, if available. The demo importer also creates an 'Aqara Elementor Demo ...' menu and can assign it to Primary navigation when its checkbox is selected; importing creates demo content, so do not run it just to edit your existing navigation. Max Mega Menu, if enabled for the location, controls that menu's presentation.
+
+Adding menu subheadings / dropdown items
+---------------------------------------
+Create and assign a Primary navigation menu as described above. In Appearance > Menus, add your pages or custom links, then drag an item slightly to the right beneath its parent to make it a sub-item; save the menu. The theme displays sub-items as dropdowns on desktop and expandable sections on mobile. Parent links remain clickable. More nested levels can be added the same way. If Max Mega Menu controls the Primary location, configure its dropdowns in that plugin instead. The built-in fallback links are not editable menu items; assign a menu first.
+
+Automatic releases and updates
+------------------------------
+Merge this workflow into main. A push to main starts the "Publish WordPress updates" GitHub Actions workflow; it builds two ZIPs with increasing package versions and publishes them together in a release. Check Actions and the release page if a run fails. Download the first release ZIPs and install them manually to bootstrap the updater. On the site, enable auto-updates for the theme and plugin; WordPress then checks periodically and installs future releases on its own schedule. Back up before enabling automatic installation. Updates from every push to main affect both components, so review changes before merging. A failed run can be retried from Actions; only the current main commit can be published. The first merge must trigger a push to main after this workflow is present. WordPress checks can be cached for up to an hour.
