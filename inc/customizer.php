@@ -10,6 +10,9 @@ function nexora_sanitize_font( $value ) { return nexora_sanitize_choice( $value,
 function nexora_sanitize_font_size( $value ) { return nexora_sanitize_choice( $value, array( '13', '14', '15', '16' ), '14' ); }
 function nexora_sanitize_layout( $value ) { return nexora_sanitize_choice( $value, array( 'constrained', 'full' ), 'constrained' ); }
 function nexora_sanitize_posts_per_page( $value ) { return (string) max( 1, min( 48, absint( $value ) ) ); }
+function nexora_sanitize_submenu_width( $value ) { return nexora_sanitize_choice( (string) $value, array( '200', '240', '280', '320' ), '240' ); }
+function nexora_sanitize_submenu_radius( $value ) { return nexora_sanitize_choice( (string) $value, array( '4', '8', '10', '14' ), '10' ); }
+function nexora_sanitize_submenu_shadow( $value ) { return nexora_sanitize_choice( $value, array( 'none', 'soft', 'strong' ), 'soft' ); }
 function nexora_sanitize_logo_height( $value ) { return (string) max( 24, min( 160, absint( $value ) ) ); }
 function nexora_sanitize_dark_mode( $value ) { return (bool) $value; }
 function nexora_sanitize_dark_default( $value ) { return nexora_sanitize_choice( $value, array( 'light', 'dark', 'system' ), 'system' ); }
@@ -115,6 +118,23 @@ function nexora_trade_customize( $customizer ) {
 
     /* ---- 2. Header & navigation ---- */
     $customizer->add_section( 'nexora_header_options', array( 'title' => __( 'Header & Navigation', 'nexora-trade' ), 'description' => __( 'Menu items are managed in Appearance > Menus.', 'nexora-trade' ), 'panel' => 'nexora_portal_options' ) );
+    $customizer->add_setting( 'nexora_submenu_background', array( 'default' => '#ffffff', 'sanitize_callback' => 'sanitize_hex_color' ) );
+    $customizer->add_control( new WP_Customize_Color_Control( $customizer, 'nexora_submenu_background', array( 'label' => 'Dropdown background', 'section' => 'nexora_header_options' ) ) );
+    foreach ( array(
+        'nexora_submenu_text' => array( 'Dropdown text', '#294237' ),
+        'nexora_submenu_hover_background' => array( 'Dropdown hover background', '#edf6ef' ),
+        'nexora_submenu_hover_text' => array( 'Dropdown hover text', '#0E6B57' ),
+        'nexora_submenu_border' => array( 'Dropdown border', '#e4ebe6' ),
+    ) as $key => $config ) {
+        $customizer->add_setting( $key, array( 'default' => $config[1], 'sanitize_callback' => 'sanitize_hex_color' ) );
+        $customizer->add_control( new WP_Customize_Color_Control( $customizer, $key, array( 'label' => $config[0], 'section' => 'nexora_header_options' ) ) );
+    }
+    $customizer->add_setting( 'nexora_submenu_width', array( 'default' => '240', 'sanitize_callback' => 'nexora_sanitize_submenu_width' ) );
+    $customizer->add_control( 'nexora_submenu_width', array( 'label' => 'Dropdown width', 'section' => 'nexora_header_options', 'type' => 'select', 'choices' => array( '200' => 'Compact (200px)', '240' => 'Comfortable (240px)', '280' => 'Wide (280px)', '320' => 'Extra wide (320px)' ) ) );
+    $customizer->add_setting( 'nexora_submenu_radius', array( 'default' => '10', 'sanitize_callback' => 'nexora_sanitize_submenu_radius' ) );
+    $customizer->add_control( 'nexora_submenu_radius', array( 'label' => 'Dropdown corner style', 'section' => 'nexora_header_options', 'type' => 'select', 'choices' => array( '4' => 'Square (4px)', '8' => 'Soft (8px)', '10' => 'Rounded (10px)', '14' => 'Extra rounded (14px)' ) ) );
+    $customizer->add_setting( 'nexora_submenu_shadow', array( 'default' => 'soft', 'sanitize_callback' => 'nexora_sanitize_submenu_shadow' ) );
+    $customizer->add_control( 'nexora_submenu_shadow', array( 'label' => 'Dropdown shadow', 'section' => 'nexora_header_options', 'type' => 'select', 'choices' => array( 'none' => 'None', 'soft' => 'Soft', 'strong' => 'Strong' ) ) );
     foreach ( array(
         'nexora_portal_label' => array( 'Portal label beside logo', 'TRADE PARTNER PORTAL' ),
         'nexora_header_note' => array( 'Note in navigation bar', 'YOUR PARTNER IN SMARTER LIVING' ),
@@ -259,6 +279,15 @@ function nexora_trade_option_styles() {
     $background = nexora_colour( 'nexora_page_background', '#f5f8f5' );
     $text = nexora_colour( 'nexora_text_color', '#1c302b' );
     $topbar = nexora_colour( 'nexora_topbar_color', '#0E3B33' );
+    $submenu_bg = nexora_colour( 'nexora_submenu_background', '#ffffff' );
+    $submenu_text = nexora_colour( 'nexora_submenu_text', '#294237' );
+    $submenu_hover_bg = nexora_colour( 'nexora_submenu_hover_background', '#edf6ef' );
+    $submenu_hover_text = nexora_colour( 'nexora_submenu_hover_text', '#0E6B57' );
+    $submenu_border = nexora_colour( 'nexora_submenu_border', '#e4ebe6' );
+    $submenu_width = nexora_sanitize_submenu_width( (string) get_theme_mod( 'nexora_submenu_width', '240' ) );
+    $submenu_radius = nexora_sanitize_submenu_radius( (string) get_theme_mod( 'nexora_submenu_radius', '10' ) );
+    $submenu_shadow = nexora_sanitize_submenu_shadow( get_theme_mod( 'nexora_submenu_shadow', 'soft' ) );
+    $submenu_shadows = array( 'none' => 'none', 'soft' => '0 16px 36px rgba(19,45,32,.16), 0 3px 10px rgba(19,45,32,.08)', 'strong' => '0 22px 48px rgba(10,25,18,.26), 0 5px 14px rgba(10,25,18,.12)' );
     $width = nexora_sanitize_width( (string) get_theme_mod( 'nexora_content_width', '1320' ) );
     $radius = nexora_sanitize_radius( (string) get_theme_mod( 'nexora_corner_radius', '9' ) );
     $size = nexora_sanitize_font_size( (string) get_theme_mod( 'nexora_base_font_size', '14' ) );
@@ -267,6 +296,7 @@ function nexora_trade_option_styles() {
     $body_font = $system ? "system-ui, -apple-system, 'Segoe UI', sans-serif" : "'DM Sans', Arial, sans-serif";
     $heading_font = $system ? "system-ui, -apple-system, 'Segoe UI', sans-serif" : 'Manrope, sans-serif';
     $css = ':root{--nexora-accent:' . $accent . ';--nexora-deep:' . $deep . ';--nexora-background:' . $background . ';--nexora-text:' . $text . ';--nexora-width:' . $width . 'px;--nexora-radius:' . $radius . 'px;--nexora-font-size:' . $size . 'px;--nexora-logo-height:' . $logo . 'px;--nexora-topbar:' . $topbar . ';--nexora-body-font:' . $body_font . ';--nexora-heading-font:' . $heading_font . '}';
+    $css .= ':root{--nexora-submenu-bg:' . $submenu_bg . ';--nexora-submenu-text:' . $submenu_text . ';--nexora-submenu-hover-bg:' . $submenu_hover_bg . ';--nexora-submenu-hover-text:' . $submenu_hover_text . ';--nexora-submenu-border:' . $submenu_border . ';--nexora-submenu-width:' . $submenu_width . 'px;--nexora-submenu-radius:' . $submenu_radius . 'px;--nexora-submenu-shadow:' . $submenu_shadows[ $submenu_shadow ] . ';}';
     $css .= 'body{background:var(--nexora-background);color:var(--nexora-text);font-family:var(--nexora-body-font);font-size:var(--nexora-font-size)}';
     $css .= '.shell{max-width:var(--nexora-width)}.custom-logo{max-height:var(--nexora-logo-height);width:auto}';
     $css .= '@media(min-width:801px){.site-header .header-top{height:calc(78px + max(0px, var(--nexora-logo-height) - 56px))}}';
