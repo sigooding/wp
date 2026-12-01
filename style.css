@@ -3,7 +3,7 @@ Theme Name: Aqara Trade Partner Portal
 Theme URI: https://example.com/
 Author: Trade Portal
 Description: A responsive, Elementor-friendly B2B trade partner portal for Aqara smart home distributors, with optional WooCommerce catalogue-only support. Sample brand and product names are placeholders; use your official Aqara brand assets where licensed.
-Version: 2.8.0
+Version: 2.9.0
 Requires at least: 6.0
 Requires PHP: 7.4
 Text Domain: nexora-trade
@@ -79,17 +79,27 @@ html[data-nexora-theme="dark"] body{color-scheme:dark}
 /* Print stylesheet: clean product sheets and comparisons */
 @media print{.site-header,.site-footer,.portal-topbar,.nexora-sample-notice,.breadcrumbs,.nexora-product-inquiry{display:none!important}body{background:#fff!important;color:#000!important}.shell,.content-page{width:100%!important;max-width:none!important;padding:0!important}}
 
-/* WordPress primary-menu submenus (Max Mega Menu supplies its own styles). */
+/* WordPress primary-menu dropdowns (Max Mega Menu supplies its own styles). */
 body:not(.nexora-has-megamenu) .portal-nav li{position:relative}
-body:not(.nexora-has-megamenu) .portal-nav .submenu-toggle{border:0;background:transparent;color:inherit;cursor:pointer;padding:8px;font-size:12px}
-body:not(.nexora-has-megamenu) .portal-nav .submenu-toggle:focus-visible{outline:2px solid #245b49;outline-offset:2px}
-body:not(.nexora-has-megamenu) .portal-nav .sub-menu{display:none;position:absolute;top:100%;left:0;z-index:30;min-width:200px;list-style:none;margin:0;padding:8px;background:#fff;border:1px solid #e4ebe6;border-radius:6px;box-shadow:0 8px 20px #0002}
-body:not(.nexora-has-megamenu) .portal-nav .sub-menu li{padding:0;border:0}
-body:not(.nexora-has-megamenu) .portal-nav .sub-menu a{display:inline-block;padding:10px}
-body:not(.nexora-has-megamenu) .portal-nav .sub-menu .sub-menu{top:0;left:100%}
-body:not(.nexora-has-megamenu) .portal-nav li:not(.submenu-ready):hover > .sub-menu,body:not(.nexora-has-megamenu) .portal-nav li:not(.submenu-ready):focus-within > .sub-menu,body:not(.nexora-has-megamenu) .portal-nav li.submenu-open > .sub-menu{display:block}
+body:not(.nexora-has-megamenu) .portal-nav .submenu-toggle{display:inline-grid;place-items:center;width:27px;height:27px;margin-left:2px;padding:0;border:0;border-radius:50%;background:transparent;color:inherit;cursor:pointer;vertical-align:middle;transition:background .18s,color .18s,transform .18s}
+body:not(.nexora-has-megamenu) .portal-nav .submenu-toggle:hover,body:not(.nexora-has-megamenu) .portal-nav .submenu-toggle:focus-visible{background:var(--nexora-submenu-hover-bg,#edf6ef);color:var(--nexora-submenu-hover-text,#0E6B57)}
+body:not(.nexora-has-megamenu) .portal-nav .submenu-toggle:focus-visible{outline:2px solid var(--nexora-accent,#245b49);outline-offset:2px}
+body:not(.nexora-has-megamenu) .portal-nav .submenu-toggle[aria-expanded="true"]{transform:rotate(180deg)}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu{display:block;position:absolute;top:100%;left:-14px;z-index:30;width:max-content;min-width:var(--nexora-submenu-width,240px);max-width:min(320px,calc(100vw - 32px));list-style:none;margin:0;padding:8px;background:var(--nexora-submenu-bg,#fff);border:1px solid var(--nexora-submenu-border,#e4ebe6);border-radius:var(--nexora-submenu-radius,10px);box-shadow:var(--nexora-submenu-shadow,0 16px 36px rgba(19,45,32,.16));opacity:0;visibility:hidden;transform:translateY(8px);transition:opacity .18s ease,transform .18s ease,visibility .18s;}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu:before{content:"";position:absolute;left:14px;right:14px;top:0;height:3px;border-radius:0 0 3px 3px;background:var(--nexora-accent,#0E6B57)}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu li{display:block;padding:0;border:0}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu li+li{border-top:1px solid color-mix(in srgb,var(--nexora-submenu-border,#e4ebe6) 70%,transparent)}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu a{display:flex;align-items:center;min-height:42px;padding:10px 12px;border-radius:6px;color:var(--nexora-submenu-text,#294237);font-size:12px;font-weight:600;line-height:1.4;transition:background .16s,color .16s,padding .16s}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu a:hover,body:not(.nexora-has-megamenu) .portal-nav .sub-menu .current-menu-item>a,body:not(.nexora-has-megamenu) .portal-nav .sub-menu .current-menu-ancestor>a{background:var(--nexora-submenu-hover-bg,#edf6ef);color:var(--nexora-submenu-hover-text,#0E6B57);padding-left:16px}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu .sub-menu{top:-8px;left:calc(100% + 8px)}
+body:not(.nexora-has-megamenu) .portal-nav li:hover>.sub-menu,body:not(.nexora-has-megamenu) .portal-nav li:focus-within>.sub-menu,body:not(.nexora-has-megamenu) .portal-nav li.submenu-open>.sub-menu{opacity:1;visibility:visible;transform:translateY(0)}
+body:not(.nexora-has-megamenu) .portal-nav .sub-menu li:hover>.sub-menu,body:not(.nexora-has-megamenu) .portal-nav .sub-menu li:focus-within>.sub-menu,body:not(.nexora-has-megamenu) .portal-nav .sub-menu li.submenu-open>.sub-menu{transform:translateX(0)}
 @media(max-width:800px){
- body:not(.nexora-has-megamenu) .portal-nav .sub-menu,body:not(.nexora-has-megamenu) .portal-nav .sub-menu .sub-menu{display:block;position:static;min-width:0;margin:4px 0 0 10px;padding:0 0 0 8px;border:0;border-left:1px solid #e4ebe6;border-radius:0;box-shadow:none}
- body:not(.nexora-has-megamenu) .portal-nav .submenu-ready > .sub-menu{display:none}
- body:not(.nexora-has-megamenu) .portal-nav .submenu-ready.submenu-open > .sub-menu{display:block}
+ body:not(.nexora-has-megamenu) .portal-nav .submenu-toggle{width:32px;height:32px;float:right;margin-top:-5px}
+ body:not(.nexora-has-megamenu) .portal-nav .sub-menu,body:not(.nexora-has-megamenu) .portal-nav .sub-menu .sub-menu{display:block;position:static;width:auto;min-width:0;max-width:none;margin:7px 0 0 8px;padding:4px 0 4px 10px;border:0;border-left:2px solid var(--nexora-submenu-border,#e4ebe6);border-radius:0;box-shadow:none;opacity:1;visibility:visible;transform:none;transition:none}
+ body:not(.nexora-has-megamenu) .portal-nav .sub-menu:before{display:none}
+ body:not(.nexora-has-megamenu) .portal-nav .submenu-ready>.sub-menu{display:none}
+ body:not(.nexora-has-megamenu) .portal-nav .submenu-ready.submenu-open>.sub-menu{display:block}
+ body:not(.nexora-has-megamenu) .portal-nav .sub-menu li+li{border-top:0}
+ body:not(.nexora-has-megamenu) .portal-nav .sub-menu a{min-height:38px}
 }

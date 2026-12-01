@@ -1,5 +1,5 @@
 Aqara Trade Partner Portal — WordPress theme
-Version 2.8.0
+Version 2.9.0
 
 EDITING SHORTCUTS
 - A "Trade Portal" menu appears in the WordPress admin bar (for anyone who can edit pages) with one-click links to Theme options, Demo content, Menus and "Edit homepage (Elementor)".
@@ -54,6 +54,13 @@ The Elementor demo importer tracks the new pages, files, news, products and menu
 PRIVATE ACCESS AND LAUNCH
 The theme alone does not restrict access. Configure a suitable membership/access-control plugin, secure uploaded files, and test while logged out before publishing private partner material. Configure WordPress email delivery, replace all placeholder content, test responsive layouts and forms, and use a child theme for code changes. The separate Next.js preview is a design demonstration and does not import its database or resources into WordPress.
 
+== 2.9.0 ==
+* Refreshed WordPress dropdown submenus with a floating card treatment, clear hover/focus states,
+  smoother opening, better touch-friendly disclosure buttons and nested dropdown support.
+* Added submenu theme controls under Appearance > Customize > Trade Portal Options > Header & Navigation:
+  background, text, hover colours, border, width, corner style and shadow.
+* These controls apply to regular WordPress menus and leave Max Mega Menu styling under that plugin's control.
+
 == 2.8.0 ==
 * Dark mode: a header switch with a dark palette for the header, cards, forms, footer, Elementor demo
   layouts and the companion plugin's resource library. No white flash on load, keyboard accessible,
@@ -100,7 +107,7 @@ If no menu is assigned to Primary navigation, the header renders built-in fallba
 
 Adding menu subheadings / dropdown items
 ---------------------------------------
-Create and assign a Primary navigation menu as described above. In Appearance > Menus, add your pages or custom links, then drag an item slightly to the right beneath its parent to make it a sub-item; save the menu. The theme displays sub-items as dropdowns on desktop and expandable sections on mobile. Parent links remain clickable. More nested levels can be added the same way. If Max Mega Menu controls the Primary location, configure its dropdowns in that plugin instead. The built-in fallback links are not editable menu items; assign a menu first.
+Create and assign a Primary navigation menu as described above. In Appearance > Menus, add your pages or custom links, then drag an item slightly to the right beneath its parent to make it a sub-item; save the menu. The theme displays sub-items as polished dropdown cards on desktop and expandable sections on mobile. Parent links remain clickable. More nested levels can be added the same way. Customise dropdown colours, width, corners and shadow in Appearance > Customize > Trade Portal Options > Header & Navigation. If Max Mega Menu controls the Primary location, configure its dropdowns in that plugin instead. The built-in fallback links are not editable menu items; assign a menu first.
 
 Automatic releases and updates
 ------------------------------
