@@ -1,5 +1,5 @@
 Aqara Trade Partner Portal — WordPress theme
-Version 2.9.0
+Version 2.10.0
 
 EDITING SHORTCUTS
 - A "Trade Portal" menu appears in the WordPress admin bar (for anyone who can edit pages) with one-click links to Theme options, Demo content, Menus and "Edit homepage (Elementor)".
@@ -42,7 +42,7 @@ WHAT IS EDITED WHERE
 - Header, colours and menus: WordPress Customizer and Menus, supplied by the theme. The header logo defaults to 56px tall (up from 48px) and can be set from 24px to 160px under Trade Portal Options > Brand, Colours & Layout > Logo height; the header grows with it on desktop and caps the logo at 46px on small screens. Elementor Free does not provide Elementor Pro's Theme Builder; the theme header and footer are not Elementor templates.
 - News: WordPress Posts. A shortcode widget displays recent published posts. Click the widget to change the shortcode or replace it.
 - Products: the Products page is an editable Elementor page with a [nexora_products] shortcode widget. With WooCommerce active and published products, it shows the WooCommerce product grid; without products it shows examples. The actual WooCommerce product archive and single-product pages use theme/WooCommerce templates, not Elementor Pro templates. Maintain products in Products > All Products.
-- Support: the [nexora_partner_support] shortcode widget supplies a basic form using WordPress wp_mail. Set the recipient in Trade Portal Options > Header & Navigation and configure and test SMTP/delivery on your host. You can replace the shortcode with another form plugin if desired.
+- Support: the [nexora_partner_support] shortcode widget supplies a basic form using WordPress wp_mail. Set the recipient in Trade Portal Options > Header & Navigation and configure and test SMTP/delivery on your host. You can replace the shortcode with another form plugin if desired. The FAQ accordion beside it is [aqara_faq]: publish FAQs in the companion plugin's FAQs menu (question = title, answer = editor, category = group, Order = position) or use the Customizer fallback in Trade Portal Options > Installer FAQ when the plugin is not active.
 - PDFs: three demonstration PDFs are imported to Media and linked to the editable buttons. They are sample documents, not official specifications. Replace them and the sample images before publishing. Trade Portal Options > Default Homepage only applies to the fallback homepage shown before an Elementor homepage is created; it does not overwrite Elementor page edits.
 
 OPTIONAL WOOCOMMERCE
@@ -53,6 +53,21 @@ The Elementor demo importer tracks the new pages, files, news, products and menu
 
 PRIVATE ACCESS AND LAUNCH
 The theme alone does not restrict access. Configure a suitable membership/access-control plugin, secure uploaded files, and test while logged out before publishing private partner material. Configure WordPress email delivery, replace all placeholder content, test responsive layouts and forms, and use a child theme for code changes. The separate Next.js preview is a design demonstration and does not import its database or resources into WordPress.
+
+== 2.10.0 ==
+* The Support page FAQ is now customisable instead of a hard-coded sample list.
+  Install/activate the companion Aqara Partner Resources plugin and use the new FAQs
+  menu: the question is the title, the answer is the editor, FAQ categories are the
+  group headings, and Page Attributes > Order controls the sequence. [aqara_faq]
+  automatically uses published FAQs and falls back to the built-in samples when none exist.
+* Without the plugin, edit FAQs in Appearance > Customize > Trade Portal Options >
+  Installer FAQ using one "Category | Question | Answer" line per entry. That section
+  also controls category grouping, one-open-per-category accordion behaviour, opening
+  the first answer, and the sample-answer reminder.
+* [aqara_faq] accepts category="setup,installation", limit="6", group="no",
+  accordion="yes", open_first="yes", title="" and description="". [apr_faq] adds
+  show_updated and FAQPage structured data (schema="no" to disable).
+* FAQ output keeps the native <details> accordion, works with dark mode and prints cleanly.
 
 == 2.9.0 ==
 * Refreshed WordPress dropdown submenus with a floating card treatment, clear hover/focus states,

@@ -87,3 +87,41 @@ function apr_admin_media() {
     if ( $screen && in_array( $screen->post_type, array( 'apr_resource', 'apr_firmware' ), true ) ) { wp_enqueue_media(); }
 }
 add_action( 'admin_enqueue_scripts', 'apr_admin_media' );
+
+/** FAQs use the title as the question and the main editor as the answer. */
+function apr_faq_meta_boxes() {
+    add_meta_box( 'apr_faq_help', 'Question & answer', 'apr_faq_help_box', 'apr_faq', 'side', 'high' );
+}
+add_action( 'add_meta_boxes', 'apr_faq_meta_boxes' );
+
+function apr_faq_help_box( $post ) {
+    $categories = get_the_terms( $post->ID, 'apr_faq_category' );
+    $names = ( $categories && ! is_wp_error( $categories ) ) ? wp_list_pluck( $categories, 'name' ) : array();
+    ?>
+    <p><strong>Title</strong> = the question shown in the FAQ list.</p>
+    <p><strong>Main editor</strong> = the answer. Keep it short and self-contained; links, lists and headings are allowed.</p>
+    <p><strong>FAQ categories</strong> = the group headings on the Support page. The first assigned category is used.</p>
+    <p><strong>Order</strong> = set <em>Order</em> in Page Attributes (lower numbers appear first). Items with the same order fall back to newest first.</p>
+    <?php if ( $names ) : ?><p>Currently grouped under: <strong><?php echo esc_html( implode( ', ', $names ) ); ?></strong>.</p><?php endif; ?>
+    <p class="description">Display it with <code>[aqara_faq]</code> (theme) or <code>[apr_faq]</code> (plugin). FAQs are public by design — do not put partner-only instructions here.</p>
+    <?php
+}
+
+/** FAQ list columns: show the display order next to the automatic category column. */
+add_filter( 'manage_apr_faq_posts_columns', function ( $columns ) {
+    $new = array();
+    foreach ( $columns as $key => $label ) {
+        $new[ $key ] = $label;
+        if ( 'title' === $key ) { $new['menu_order'] = 'Order'; }
+    }
+    return $new;
+} );
+add_action( 'manage_apr_faq_posts_custom_column', function ( $column, $post_id ) {
+    if ( 'menu_order' === $column ) {
+        echo (int) get_post_field( 'menu_order', $post_id );
+    }
+}, 10, 2 );
+add_filter( 'manage_edit-apr_faq_sortable_columns', function ( $columns ) {
+    $columns['menu_order'] = 'menu_order';
+    return $columns;
+} );

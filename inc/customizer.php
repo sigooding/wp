@@ -238,7 +238,34 @@ function nexora_trade_customize( $customizer ) {
     $customizer->add_setting( 'nexora_login_redirect', array( 'default' => '', 'sanitize_callback' => 'esc_url_raw' ) );
     $customizer->add_control( 'nexora_login_redirect', array( 'label' => 'Send partners to this page after login', 'description' => 'Leave blank to use the requested page or the homepage.', 'section' => 'nexora_login_options', 'type' => 'url' ) );
 
-    /* ---- 8. 404 & notices ---- */
+    /* ---- 8. Installer FAQ ---- */
+    $customizer->add_section( 'nexora_faq_options', array(
+        'title' => __( 'Installer FAQ', 'nexora-trade' ),
+        'description' => __( 'The Support page shows FAQs from the Aqara Partner Resources plugin when it is active (FAQs menu). Without the plugin, the fallback below is used.', 'nexora-trade' ),
+        'panel' => 'nexora_portal_options',
+    ) );
+    $customizer->add_setting( 'nexora_faq_items', array(
+        'default' => '',
+        'sanitize_callback' => 'sanitize_textarea_field',
+    ) );
+    $customizer->add_control( 'nexora_faq_items', array(
+        'label' => 'Fallback FAQ entries',
+        'description' => 'One per line: Category | Question | Answer. Lines starting with # are ignored. Leave blank to use the built-in sample FAQs. For full control (ordering, categories, rich answers), use the plugin’s FAQs menu instead.',
+        'section' => 'nexora_faq_options',
+        'type' => 'textarea',
+        'input_attrs' => array( 'rows' => 10, 'placeholder' => "Setup | Do Zigbee sensors need a hub? | Yes, Zigbee devices connect through a compatible hub.\nWarranty | How do claims work? | Contact partner support with the SKU and serial number." ),
+    ) );
+    foreach ( array(
+        'nexora_faq_group' => array( 'Group answers under category headings', 'Turn off to show a single flat list.', true ),
+        'nexora_faq_accordion' => array( 'Only one answer open per category', 'Uses native <details> grouping in modern browsers.', false ),
+        'nexora_faq_open_first' => array( 'Open the first answer by default', 'Otherwise every answer starts collapsed.', false ),
+        'nexora_faq_sample_note' => array( 'Show the sample-answer reminder', 'Only shown while the built-in sample FAQs are in use.', true ),
+    ) as $key => $config ) {
+        $customizer->add_setting( $key, array( 'default' => $config[2], 'sanitize_callback' => 'nexora_sanitize_checkbox' ) );
+        $customizer->add_control( $key, array( 'label' => $config[0], 'description' => $config[1], 'section' => 'nexora_faq_options', 'type' => 'checkbox' ) );
+    }
+
+    /* ---- 9. 404 & notices ---- */
     $customizer->add_section( 'nexora_notice_options', array( 'title' => __( '404 Page & Notices', 'nexora-trade' ), 'panel' => 'nexora_portal_options' ) );
     foreach ( array(
         'nexora_404_heading' => array( 'Page not found heading', 'We couldn’t find that page.' ),

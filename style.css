@@ -3,7 +3,7 @@ Theme Name: Aqara Trade Partner Portal
 Theme URI: https://example.com/
 Author: Trade Portal
 Description: A responsive, Elementor-friendly B2B trade partner portal for Aqara smart home distributors, with optional WooCommerce catalogue-only support. Sample brand and product names are placeholders; use your official Aqara brand assets where licensed.
-Version: 2.9.0
+Version: 2.10.0
 Requires at least: 6.0
 Requires PHP: 7.4
 Text Domain: nexora-trade
@@ -103,3 +103,15 @@ body:not(.nexora-has-megamenu) .portal-nav .sub-menu li:hover>.sub-menu,body:not
  body:not(.nexora-has-megamenu) .portal-nav .sub-menu li+li{border-top:0}
  body:not(.nexora-has-megamenu) .portal-nav .sub-menu a{min-height:38px}
 }
+
+/* FAQ presentation options (Customizer > Installer FAQ). Content itself is editable
+   in the companion plugin's FAQs menu; these rules only style the accordion. */
+.aqara-faq-title{font:700 21px/1.3 Manrope,sans-serif;letter-spacing:-.5px;margin:0 0 8px}
+.aqara-faq-description{margin:0 0 20px;color:#4a5c52;font-size:13px;line-height:1.7;max-width:720px}
+.aqara-faq-item summary{overflow-wrap:anywhere}
+.aqara-faq-answer{font-size:12px;line-height:1.75;color:#4a5c52}
+.aqara-faq-answer>*:first-child{margin-top:0}
+.aqara-faq-answer>*:last-child{margin-bottom:14px}
+.aqara-faq-answer a{color:var(--nexora-accent,#0E6B57);text-decoration:underline;text-underline-offset:2px}
+.aqara-faq-updated{font-size:11px;color:#6a7a70;margin:0 0 14px}
+@supports selector(details::details-content){details.aqara-faq-item::details-content{transition:block-size .2s ease,content-visibility .2s ease allow-discrete}}

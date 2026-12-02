@@ -115,7 +115,8 @@ function nexora_trade_dark_css() {
     $css .= '[data-nexora-theme="dark"] .tool-card p,[data-nexora-theme="dark"] .section-heading>div>p:last-child,'
           . '[data-nexora-theme="dark"] .tool-number,[data-nexora-theme="dark"] .announcement-copy em,[data-nexora-theme="dark"] .resource-copy em,'
           . '[data-nexora-theme="dark"] .support-banner p:last-child,[data-nexora-theme="dark"] .home-bottom-note,[data-nexora-theme="dark"] .breadcrumbs,'
-          . '[data-nexora-theme="dark"] .aqara-faq-item p,[data-nexora-theme="dark"] .aqara-release ul,[data-nexora-theme="dark"] .aqara-release-product,'
+          . '[data-nexora-theme="dark"] .aqara-faq-item p,[data-nexora-theme="dark"] .aqara-faq-answer,[data-nexora-theme="dark"] .aqara-faq-updated,[data-nexora-theme="dark"] .aqara-faq-description,'
+          . '[data-nexora-theme="dark"] .aqara-release ul,[data-nexora-theme="dark"] .aqara-release-product,'
           . '[data-nexora-theme="dark"] .aqara-demo-note'
           . '{color:var(--nx-dark-muted)}';
     $css .= '[data-nexora-theme="dark"] .tool-icon{background:var(--nx-dark-surface-2);color:var(--nx-dark-accent)}';
@@ -134,10 +135,11 @@ function nexora_trade_dark_css() {
           . '[data-nexora-theme="dark"] .row-arrow,[data-nexora-theme="dark"] .entry-content a,[data-nexora-theme="dark"] .breadcrumbs a,'
           . '[data-nexora-theme="dark"] .aqara-release a,[data-nexora-theme="dark"] .nexora-e-link-button .elementor-button,'
           . '[data-nexora-theme="dark"] .demo-card a,[data-nexora-theme="dark"] .nexora-404 .eyebrow,'
-          . '[data-nexora-theme="dark"] .aqara-faq-group h3,[data-nexora-theme="dark"] .nexora-e-eyebrow .elementor-heading-title,'
+          . '[data-nexora-theme="dark"] .aqara-faq-group h3,[data-nexora-theme="dark"] .aqara-faq-answer a,[data-nexora-theme="dark"] .nexora-e-eyebrow .elementor-heading-title,'
           . '[data-nexora-theme="dark"] .nexora-e-card-label .elementor-heading-title,[data-nexora-theme="dark"] .nexora-sample-product a,'
           . '[data-nexora-theme="dark"] .nexora-sample-product small,[data-nexora-theme="dark"] .aqara-faq-item summary::after'
           . '{color:var(--nx-dark-accent)}';
+    $css .= '[data-nexora-theme="dark"] .aqara-faq-title{color:var(--nx-dark-text)}';
     // Native form controls follow color-scheme; keep text typed by the visitor legible.
     $css .= '[data-nexora-theme="dark"] input,[data-nexora-theme="dark"] textarea,[data-nexora-theme="dark"] select{color:var(--nx-dark-text)}';
     $css .= '[data-nexora-theme="dark"] input::placeholder,[data-nexora-theme="dark"] textarea::placeholder{color:#8b9b92;opacity:1}';

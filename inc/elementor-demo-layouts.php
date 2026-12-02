@@ -160,7 +160,7 @@ function nexora_elementor_demo_layout( $slug, $urls, $assets ) {
                 nexora_el_column( array( nexora_el_heading( 'Send us a message', 'h2', 'nexora-e-section-title' ), nexora_el_text( 'Tell us a little about what you need and we’ll point you in the right direction.', 'nexora-e-description' ), nexora_el_shortcode( '[nexora_partner_support]' ) ), 66, 'nexora-e-support-form' ),
                 nexora_el_column( array( nexora_el_heading( 'HERE TO HELP', 'p', 'nexora-e-eyebrow' ), nexora_el_heading( 'Every step of the way.', 'h2', 'nexora-e-section-title' ), nexora_el_text( 'From product information to technical resources, we’re here to make working together easier.', 'nexora-e-description' ), nexora_el_button( 'Explore technical documents →', $urls['technical'], 'nexora-e-link-button' ), nexora_el_button( 'Visit the Training Centre →', $urls['training'], 'nexora-e-link-button' ) ), 33, 'nexora-e-support-info' ),
             ), 'nexora-e-support' ),
-            nexora_el_section_title( 'COMMON QUESTIONS', 'Installer FAQ', 'Quick answers before opening a ticket.' ),
+            nexora_el_section_title( 'COMMON QUESTIONS', 'Installer FAQ', 'Quick answers before opening a ticket. Edit these in the FAQs menu (Aqara Partner Resources) or in Trade Portal Options > Installer FAQ.' ),
             nexora_el_section( array( nexora_el_column( array( nexora_el_shortcode( '[aqara_faq]' ) ) ) ), 'nexora-e-catalogue' ),
         );
     }
