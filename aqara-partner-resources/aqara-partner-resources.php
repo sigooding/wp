@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name: Aqara Partner Resources
- * Description: Resource library (datasheets, brochures, firmware, images), partner-only downloads, product spec fields, catalogue filters, product comparison and enquiry list for a B2B distributor portal. No pricing or checkout. Companion to the Aqara Trade Partner Portal theme, but works with any theme.
- * Version: 1.1.0
+ * Description: Resource library (datasheets, brochures, firmware, images), partner-only downloads, product spec fields, catalogue filters, product comparison, enquiry list and editable FAQs for a B2B distributor portal. No pricing or checkout. Companion to the Aqara Trade Partner Portal theme, but works with any theme.
+ * Version: 1.2.0
  * Requires at least: 6.0
  * Requires PHP: 7.4
  * Author: Trade Portal
@@ -11,7 +11,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-define( 'APR_VERSION', '1.1.0' );
+define( 'APR_VERSION', '1.2.0' );
 define( 'APR_FILE', __FILE__ );
 define( 'APR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'APR_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +28,7 @@ require_once APR_DIR . 'includes/admin.php';
 function apr_activate() {
     apr_register_post_types();
     apr_register_roles();
+    apr_seed_faq_terms();
     flush_rewrite_rules();
 }
 register_activation_hook( __FILE__, 'apr_activate' );

@@ -169,3 +169,148 @@ function apr_enquiry_list_shortcode() {
     return '<div class="apr-enquiry" data-apr-enquiry><p class="apr-count" data-apr-enquiry-empty>Your enquiry list is empty. Add products from the catalogue, then send them to us in one message.</p><ul data-apr-enquiry-items></ul><p class="apr-enquiry-actions"><a class="button" data-apr-enquiry-send href="' . esc_url( apr_support_page_url() ) . '" hidden>Send enquiry</a> <button type="button" class="button-link" data-apr-enquiry-clear hidden>Clear list</button></p><p class="apr-note">No prices are shown or collected. Your list is saved in this browser only.</p></div>';
 }
 add_shortcode( 'apr_enquiry_list', 'apr_enquiry_list_shortcode' );
+
+/**
+ * [apr_faq] : editable FAQs, grouped by FAQ category and ordered by menu order.
+ *
+ * Attributes: category="setup,installation" limit="8" group="yes"
+ *             accordion="yes" open_first="yes" title="" description="" archive="no"
+ *             show_updated="no" schema="yes"
+ */
+function apr_faq_shortcode( $atts ) {
+    static $instance = 0;
+    $instance++;
+
+    $a = shortcode_atts( array(
+        'category'     => '',
+        'limit'        => 0,
+        'group'        => 'yes',
+        'accordion'    => 'no',
+        'open_first'   => 'no',
+        'title'        => '',
+        'description'  => '',
+        'archive'      => 'no',
+        'show_updated' => 'no',
+        'schema'       => 'yes',
+    ), (array) $atts, 'apr_faq' );
+
+    $tax = array();
+    $wanted = array_filter( array_map( 'sanitize_title', array_map( 'trim', explode( ',', (string) $a['category'] ) ) ) );
+    if ( $wanted ) {
+        $tax[] = array( 'taxonomy' => 'apr_faq_category', 'field' => 'slug', 'terms' => $wanted );
+    }
+
+    $posts = get_posts( array(
+        'post_type'        => 'apr_faq',
+        'post_status'      => 'publish',
+        'posts_per_page'   => absint( $a['limit'] ) ? absint( $a['limit'] ) : -1,
+        'orderby'          => array( 'menu_order' => 'ASC', 'date' => 'DESC', 'title' => 'ASC' ),
+        'tax_query'        => $tax,
+        'suppress_filters' => false,
+    ) );
+
+    if ( ! $posts ) {
+        if ( 'yes' === strtolower( (string) $a['archive'] ) ) {
+            return '<div class="apr-empty"><strong>No FAQs yet.</strong> Add common questions under FAQs in the WordPress admin.</div>';
+        }
+        return '';
+    }
+
+    // Group in taxonomy order first, then any uncategorised questions.
+    $groups = array();
+    if ( 'yes' === strtolower( (string) $a['group'] ) ) {
+        $term_order = array();
+        $terms = get_terms( array( 'taxonomy' => 'apr_faq_category', 'hide_empty' => true ) );
+        if ( ! is_wp_error( $terms ) && $terms ) {
+            // Creation order (term_id) keeps groups predictable and matches the seeded order.
+            usort( $terms, static function ( $a, $b ) { return (int) $a->term_id <=> (int) $b->term_id; } );
+            foreach ( $terms as $term ) { $term_order[ $term->slug ] = array( 'name' => $term->name, 'items' => array() ); }
+        }
+        $uncategorised = array();
+        foreach ( $posts as $post ) {
+            $slugs = wp_get_post_terms( $post->ID, 'apr_faq_category', array( 'fields' => 'slugs' ) );
+            $slug  = ( ! is_wp_error( $slugs ) && $slugs ) ? $slugs[0] : '';
+            $name  = $slug ? get_term_by( 'slug', $slug, 'apr_faq_category' ) : false;
+            if ( $slug && isset( $term_order[ $slug ] ) ) {
+                $term_order[ $slug ]['items'][] = $post;
+            } elseif ( $slug && $name ) {
+                $term_order[ $slug ] = array( 'name' => $name->name, 'items' => array( $post ) );
+            } else {
+                $uncategorised[] = $post;
+            }
+        }
+        foreach ( $term_order as $entry ) {
+            if ( $entry['items'] ) { $groups[] = array( $entry['name'], $entry['items'] ); }
+        }
+        if ( $uncategorised ) { $groups[] = array( 'General', $uncategorised ); }
+    } else {
+        $groups[] = array( '', $posts );
+    }
+
+    $accordion = 'yes' === strtolower( (string) $a['accordion'] );
+    $first     = true;
+    $open_first = 'yes' === strtolower( (string) $a['open_first'] );
+
+    ob_start(); ?>
+    <div class="apr-faq">
+      <?php if ( $a['title'] ) : ?><h2 class="apr-faq-title"><?php echo esc_html( $a['title'] ); ?></h2><?php endif; ?>
+      <?php if ( $a['description'] ) : ?><p class="apr-faq-description"><?php echo esc_html( $a['description'] ); ?></p><?php endif; ?>
+      <?php foreach ( $groups as $group ) : ?>
+        <div class="aqara-faq-group apr-faq-group">
+          <?php if ( '' !== $group[0] ) : ?><h3><?php echo esc_html( $group[0] ); ?></h3><?php endif; ?>
+          <?php foreach ( $group[1] as $post ) :
+              $attrs = '';
+              if ( $accordion ) { $attrs .= ' name="apr-faq-' . (int) $instance . '-' . esc_attr( '' !== $group[0] ? ( sanitize_title( $group[0] ) ?: 'general' ) : 'all' ) . '"'; }
+              if ( $first && $open_first ) { $attrs .= ' open'; }
+              ?>
+            <details class="aqara-faq-item apr-faq-item"<?php echo $attrs; ?>>
+              <summary><?php echo esc_html( get_the_title( $post ) ); ?></summary>
+              <div class="apr-faq-answer">
+                <?php
+                $content = apply_filters( 'the_content', $post->post_content );
+                echo $content ? $content : '<p>' . esc_html( get_the_excerpt( $post ) ) . '</p>';
+                if ( 'yes' === strtolower( (string) $a['show_updated'] ) ) {
+                    echo '<p class="apr-faq-updated">' . esc_html( sprintf( __( 'Last updated %s', 'aqara-partner-resources' ), get_the_modified_date( get_option( 'date_format' ), $post ) ) ) . '</p>';
+                }
+                ?>
+              </div>
+            </details>
+            <?php $first = false; ?>
+          <?php endforeach; ?>
+        </div>
+      <?php endforeach; ?>
+    </div>
+    <?php
+    $html = ob_get_clean();
+
+    if ( 'yes' === strtolower( (string) $a['schema'] ) ) {
+        $entities = array();
+        foreach ( $posts as $post ) {
+            $answer = trim( preg_replace( '/\s+/', ' ', wp_strip_all_tags( strip_shortcodes( $post->post_content ) ) ) );
+            if ( '' === $answer ) { continue; }
+            $entities[] = array(
+                '@type'          => 'Question',
+                'name'           => wp_strip_all_tags( get_the_title( $post ) ),
+                'acceptedAnswer' => array( '@type' => 'Answer', 'text' => $answer ),
+            );
+        }
+        if ( $entities ) {
+            $html .= '<script type="application/ld+json">' . wp_json_encode( array(
+                '@context'   => 'https://schema.org',
+                '@type'      => 'FAQPage',
+                'mainEntity' => $entities,
+            ), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . '</script>';
+        }
+    }
+
+    return $html;
+}
+add_shortcode( 'apr_faq', 'apr_faq_shortcode' );
+
+/** Single FAQ permalinks behave as a readable Q&A page. */
+function apr_faq_single_content( $content ) {
+    if ( ! is_singular( 'apr_faq' ) || ! in_the_loop() || ! is_main_query() ) { return $content; }
+    $cats = get_the_term_list( get_the_ID(), 'apr_faq_category', '<p class="apr-card-meta">', ', ', '</p>' );
+    return ( $cats && ! is_wp_error( $cats ) ? $cats : '' ) . $content;
+}
+add_filter( 'the_content', 'apr_faq_single_content', 20 );

@@ -15,13 +15,14 @@ function apr_help_page() {
     ?>
     <div class="wrap">
       <h1>Aqara Partner Resources</h1>
-      <?php if ( 'seeded' === $msg ) : ?><div class="notice notice-success"><p>Sample resources (with sample PDF), firmware notes and a Compare page were created. Everything is marked “SAMPLE”.</p></div><?php endif; ?>
+      <?php if ( 'seeded' === $msg ) : ?><div class="notice notice-success"><p>Sample resources (with sample PDF), firmware notes, FAQs and a Compare page were created. Everything is marked “SAMPLE”.</p></div><?php endif; ?>
       <?php if ( 'removed' === $msg ) : ?><div class="notice notice-success"><p>Sample content removed.</p></div><?php endif; ?>
 
       <h2>How it fits together</h2>
       <ol>
         <li><strong>Resources</strong> (left menu) — upload datasheets, brochures, images, certificates. Set a <em>Resource type</em>, tag the <em>Related product</em> (use the product slug, e.g. <code>hub-m3</code>) and choose an <em>Audience</em>. “Partners only” requires login with the <em>Trade Partner</em> role (Users → Add New → Role: Trade Partner).</li>
         <li><strong>Firmware</strong> — one post per release. Fill version, date, type; put release notes in the editor; tag the related product.</li>
+        <li><strong>FAQs</strong> — the question is the title, the answer is the editor. Assign an <em>FAQ category</em> to group it on the Support page and set <em>Order</em> to control the sequence. The theme’s <code>[aqara_faq]</code> automatically uses these instead of its sample list.</li>
         <li><strong>Products</strong> (WooCommerce) — a new “Partner portal details” box lets you set protocols, works-with, specs and in-the-box. These power the shop filters, comparison and product page details. Leave prices blank.</li>
         <li>Place the shortcodes below on pages with an Elementor <em>Shortcode</em> widget (or any editor).</li>
       </ol>
@@ -31,16 +32,17 @@ function apr_help_page() {
         <thead><tr><th>Shortcode</th><th>What it shows</th></tr></thead><tbody>
         <tr><td><code>[apr_resources]</code></td><td>Resource library with type filter chips, search and paging. Options: <code>type="datasheet"</code>, <code>product="hub-m3"</code>, <code>limit="12"</code>, <code>filters="no"</code>.</td></tr>
         <tr><td><code>[apr_firmware]</code></td><td>Release notes, newest first, with product filter chips. Option: <code>product="hub-m3"</code>.</td></tr>
+        <tr><td><code>[apr_faq]</code></td><td>Editable FAQs grouped by category. Options: <code>category="setup"</code>, <code>limit="6"</code>, <code>group="no"</code>, <code>accordion="yes"</code>, <code>open_first="yes"</code>, <code>title=""</code>, <code>description=""</code>, <code>show_updated="yes"</code>, <code>schema="no"</code>. The theme’s <code>[aqara_faq]</code> shows these automatically once you publish one.</td></tr>
         <tr><td><code>[apr_product_resources]</code></td><td>Downloads tagged to the current product. Auto-added to WooCommerce product pages; use the shortcode elsewhere with <code>product="slug"</code>.</td></tr>
         <tr><td><code>[apr_product_filters]</code></td><td>Protocol / Works-with filter bar. Auto-shown on WooCommerce shop pages and above the theme’s <code>[nexora_products]</code> grid.</td></tr>
         <tr><td><code>[apr_compare]</code></td><td>Side-by-side comparison table. Put it on a page with slug <code>compare</code>; the sticky tray links there.</td></tr>
         <tr><td><code>[apr_enquiry_list]</code></td><td>The visitor’s saved enquiry list with a “Send enquiry” button that pre-fills your Support page.</td></tr>
         </tbody>
       </table>
-      <p>Archive pages also exist automatically: <code><?php echo esc_html( home_url( '/resources/' ) ); ?></code> and <code><?php echo esc_html( home_url( '/firmware/' ) ); ?></code>. If they 404, visit Settings → Permalinks and click Save once.</p>
+      <p>Archive pages also exist automatically: <code><?php echo esc_html( home_url( '/resources/' ) ); ?></code>, <code><?php echo esc_html( home_url( '/firmware/' ) ); ?></code> and <code><?php echo esc_html( home_url( '/faqs/' ) ); ?></code>. If they 404, visit Settings → Permalinks and click Save once.</p>
 
       <h2>Sample content</h2>
-      <p>Creates 6 sample resources (with a sample PDF attached), 5 firmware notes and a “Compare” page, and fills in specs/SKUs on matching WooCommerce products. Safe to remove later.</p>
+      <p>Creates 6 sample resources (with a sample PDF attached), 5 firmware notes, 6 FAQs and a “Compare” page, and fills in specs/SKUs on matching WooCommerce products. Safe to remove later.</p>
       <?php if ( $seeded ) : ?>
         <form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" onsubmit="return confirm('Remove all sample content created by this plugin?');"><?php wp_nonce_field( 'apr_unseed' ); ?><input type="hidden" name="action" value="apr_unseed"><?php submit_button( 'Remove sample content', 'delete', 'submit', false ); ?></form>
       <?php else : ?>
@@ -101,6 +103,33 @@ function apr_seed() {
         if ( is_array( $r[5] ) && ! empty( $r[5]['term_id'] ) ) { wp_set_post_terms( $id, array( (int) $r[5]['term_id'] ), 'apr_audience' ); }
         update_post_meta( $id, '_apr_version', $r[4] );
         if ( $sample_pdf_id ) { update_post_meta( $id, '_apr_file_id', $sample_pdf_id ); }
+    }
+
+    $faq_categories = array();
+    foreach ( array( 'Setup', 'Installation', 'Firmware', 'Warranty & returns' ) as $name ) {
+        $term = term_exists( $name, 'apr_faq_category' );
+        if ( ! $term ) { $term = wp_insert_term( $name, 'apr_faq_category' ); }
+        if ( ! is_wp_error( $term ) ) { $faq_categories[ $name ] = is_array( $term ) ? (int) $term['term_id'] : (int) $term; }
+    }
+    $faq_items = array(
+        array( 'Setup', 'Do Zigbee sensors need a hub?', 'Yes. Zigbee devices connect through a compatible hub such as the Hub M3. Check each product’s compatibility list before planning an installation.' ),
+        array( 'Setup', 'Which ecosystems are supported?', 'This varies by product. Matter and Thread products can work with Apple Home, Google Home and Amazon Alexa through a compatible hub. Confirm the exact combination on the product page.' ),
+        array( 'Installation', 'Can the H2 switch be fitted without a neutral wire?', 'Some H2 variants are designed for no-neutral installations. Confirm the model and regional variant before installing.' ),
+        array( 'Installation', 'Where should motion sensors be mounted?', 'Keep them away from direct heat sources and moving objects such as fans or curtains, at the height in the quick start guide.' ),
+        array( 'Firmware', 'How do I update device firmware?', 'Updates are delivered through the Aqara app when a device is online. Check Firmware & updates for release notes, or request a firmware file from support.' ),
+        array( 'Warranty & returns', 'How do warranty claims work?', 'Contact partner support with the SKU, serial number and a short description of the fault. We’ll confirm the next steps.' ),
+    );
+    foreach ( $faq_items as $order => $faq ) {
+        $id = wp_insert_post( array(
+            'post_type'    => 'apr_faq',
+            'post_status'  => 'publish',
+            'post_title'   => 'SAMPLE ' . $faq[1],
+            'post_content' => '<p>' . esc_html( $faq[2] ) . '</p><p><em>Sample answer. Replace it with your official guidance.</em></p>',
+            'menu_order'   => (int) $order,
+        ) );
+        if ( ! $id || is_wp_error( $id ) ) { continue; }
+        $ids[] = (int) $id;
+        if ( ! empty( $faq_categories[ $faq[0] ] ) ) { wp_set_post_terms( $id, array( $faq_categories[ $faq[0] ] ), 'apr_faq_category' ); }
     }
 
     $fw = array(

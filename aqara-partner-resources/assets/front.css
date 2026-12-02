@@ -63,3 +63,20 @@
 /* WooCommerce resets a.button on product pages; pin the tray buttons */
 .woocommerce .apr-tray a.button,.woocommerce-page .apr-tray a.button,.apr-tray a.button{background:#fff!important;color:var(--nexora-deep,#0E3B33)!important;border:0!important;line-height:1.4}
 .woocommerce .apr-tray a.button:hover,.apr-tray a.button:hover{background:#e9f4ee!important;color:var(--nexora-deep,#0E3B33)!important}
+
+/* Editable FAQs ([apr_faq] and the theme's [aqara_faq] when the plugin supplies the content).
+   Uses the same class names as the theme so theme styles apply; these neutral fallbacks keep
+   the accordion usable on other themes too. */
+.apr-faq .apr-faq-title{font:700 20px/1.3 Manrope,inherit,sans-serif;margin:0 0 8px;letter-spacing:-.4px}
+.apr-faq .apr-faq-description{margin:0 0 18px;font-size:12px;line-height:1.7;color:#55675c}
+.apr-faq .apr-faq-group:last-child{margin-bottom:0}
+.apr-faq .aqara-faq-group h3{margin-top:0}
+.apr-faq .aqara-faq-item:last-child{margin-bottom:0}
+.apr-faq .apr-faq-answer{font-size:12px;line-height:1.7;color:#4a5c52}
+.apr-faq .apr-faq-answer>*:first-child{margin-top:0}
+.apr-faq .apr-faq-answer>*:last-child{margin-bottom:14px}
+.apr-faq .apr-faq-answer p{margin:0 0 12px}
+.apr-faq .apr-faq-answer ul,.apr-faq .apr-faq-answer ol{margin:0 0 12px 20px;padding:0}
+.apr-faq .apr-faq-answer a{color:var(--nexora-accent,#0E6B57);text-decoration:underline;text-underline-offset:2px}
+.apr-faq .apr-faq-updated{font-size:11px;color:#6a7a70;margin:0 0 14px}
+@media (prefers-reduced-motion:no-preference){.aqara-faq-item summary::after{transition:transform .18s ease}.aqara-faq-item[open] summary::after{transform:rotate(0deg)}}

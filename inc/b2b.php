@@ -7,7 +7,8 @@
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-function aqara_b2b_faqs() {
+/** Built-in sample FAQs. Used only when no editable FAQs exist. */
+function aqara_b2b_sample_faqs() {
     return array(
         array( 'Setup', 'Do Zigbee sensors need a hub?', 'Yes. Zigbee devices connect through a compatible hub such as the Hub M3. Check each product’s compatibility list before planning an installation.' ),
         array( 'Setup', 'Which ecosystems are supported?', 'This varies by product. Matter and Thread products can work with Apple Home, Google Home and Amazon Alexa through a compatible hub. Confirm the exact combination on the product page.' ),
@@ -16,6 +17,41 @@ function aqara_b2b_faqs() {
         array( 'Firmware', 'How do I update device firmware?', 'Updates are delivered through the Aqara app when a device is online. Check Firmware & updates for release notes, or request a firmware file from support.' ),
         array( 'Warranty & returns', 'How do warranty claims work?', 'Contact partner support with the SKU, serial number and a short description of the fault. We’ll confirm the next steps.' ),
     );
+}
+
+/**
+ * Parse the Customizer fallback format: one "Category | Question | Answer" per line.
+ * Blank lines and lines starting with # are ignored.
+ */
+function aqara_parse_faq_lines( $text ) {
+    $items = array();
+    foreach ( preg_split( '/\r\n|\r|\n/', (string) $text ) as $line ) {
+        $line = trim( $line );
+        if ( '' === $line || '#' === $line[0] ) { continue; }
+        $parts = array_map( 'trim', explode( '|', $line, 3 ) );
+        if ( 3 !== count( $parts ) || '' === $parts[1] || '' === $parts[2] ) { continue; }
+        $items[] = array( '' !== $parts[0] ? $parts[0] : 'General', $parts[1], $parts[2] );
+    }
+    return $items;
+}
+
+/** True when the FAQ list being shown is still the built-in sample. */
+function aqara_b2b_faq_is_sample( $items = null ) {
+    if ( null === $items ) { $items = aqara_b2b_faqs(); }
+    return array_values( (array) $items ) === aqara_b2b_sample_faqs();
+}
+
+/**
+ * FAQ source for the theme shortcode.
+ *
+ * Editable FAQs live in the Aqara Partner Resources plugin (FAQs menu) so they survive
+ * a theme change. Without the plugin, use the Customizer fallback, then the samples.
+ */
+function aqara_b2b_faqs() {
+    $custom = get_theme_mod( 'nexora_faq_items', '' );
+    $parsed = is_string( $custom ) ? aqara_parse_faq_lines( $custom ) : array();
+    $faqs   = $parsed ? $parsed : aqara_b2b_sample_faqs();
+    return apply_filters( 'aqara_b2b_faqs', $faqs );
 }
 
 function aqara_b2b_firmware() {
@@ -28,19 +64,83 @@ function aqara_b2b_firmware() {
     );
 }
 
-/** [aqara_faq] : grouped, keyboard-accessible accordion built on <details>. */
-function aqara_faq_shortcode() {
-    $groups = array();
-    foreach ( aqara_b2b_faqs() as $item ) { $groups[ $item[0] ][] = $item; }
+/**
+ * [aqara_faq] : grouped, keyboard-accessible accordion built on <details>.
+ *
+ * Uses editable FAQs from the companion plugin when published. Otherwise renders
+ * the Customizer fallback / sample list. Attributes:
+ *   category="setup,installation"  limit="6"  group="no"  accordion="yes"
+ *   open_first="yes"  title="Installer FAQ"  description="Quick answers…"
+ */
+function aqara_faq_shortcode( $atts ) {
+    static $instance = 0;
+    $instance++;
+
+    $atts = shortcode_atts( array(
+        'category'    => '',
+        'limit'       => 0,
+        'group'       => get_theme_mod( 'nexora_faq_group', true ) ? 'yes' : 'no',
+        'accordion'   => get_theme_mod( 'nexora_faq_accordion', false ) ? 'yes' : 'no',
+        'open_first'  => get_theme_mod( 'nexora_faq_open_first', false ) ? 'yes' : 'no',
+        'title'       => '',
+        'description' => '',
+    ), (array) $atts, 'aqara_faq' );
+
+    // Prefer the plugin's editable FAQs whenever at least one is published.
+    if ( function_exists( 'apr_faq_shortcode' ) && post_type_exists( 'apr_faq' ) ) {
+        $counts = wp_count_posts( 'apr_faq' );
+        if ( $counts && ! empty( $counts->publish ) ) {
+            return apr_faq_shortcode( $atts );
+        }
+    }
+
+    $items      = aqara_b2b_faqs();
+    $is_sample  = aqara_b2b_faq_is_sample( $items );
+
+    $wanted = array_filter( array_map( 'sanitize_title', array_map( 'trim', explode( ',', (string) $atts['category'] ) ) ) );
+    if ( $wanted ) {
+        $items = array_values( array_filter( $items, static function ( $item ) use ( $wanted ) {
+            return in_array( sanitize_title( $item[0] ), $wanted, true );
+        } ) );
+    }
+    $limit = absint( $atts['limit'] );
+    if ( $limit ) { $items = array_slice( $items, 0, $limit ); }
+    if ( ! $items ) { return ''; }
+
+    $group_on = 'yes' === strtolower( (string) $atts['group'] );
+    $groups   = array();
+    foreach ( $items as $item ) {
+        $category = $group_on ? $item[0] : '';
+        $groups[ $category ][] = $item;
+    }
+
     $html = '<div class="aqara-faq">';
-    foreach ( $groups as $category => $items ) {
-        $html .= '<div class="aqara-faq-group"><h3>' . esc_html( $category ) . '</h3>';
-        foreach ( $items as $item ) {
-            $html .= '<details class="aqara-faq-item"><summary>' . esc_html( $item[1] ) . '</summary><p>' . esc_html( $item[2] ) . '</p></details>';
+    if ( $atts['title'] ) { $html .= '<h2 class="aqara-faq-title">' . esc_html( $atts['title'] ) . '</h2>'; }
+    if ( $atts['description'] ) { $html .= '<p class="aqara-faq-description">' . esc_html( $atts['description'] ) . '</p>'; }
+
+    $first = true;
+    foreach ( $groups as $category => $group_items ) {
+        $html .= '<div class="aqara-faq-group">';
+        if ( '' !== $category ) { $html .= '<h3>' . esc_html( $category ) . '</h3>'; }
+        $group_key = $group_on ? ( sanitize_title( $category ) ?: 'general' ) : 'all';
+        foreach ( $group_items as $item ) {
+            $attrs = '';
+            if ( 'yes' === strtolower( (string) $atts['accordion'] ) ) {
+                $attrs .= ' name="aqara-faq-' . (int) $instance . '-' . esc_attr( $group_key ) . '"';
+            }
+            if ( $first && 'yes' === strtolower( (string) $atts['open_first'] ) ) { $attrs .= ' open'; }
+            $html .= '<details class="aqara-faq-item"' . $attrs . '><summary>' . esc_html( $item[1] ) . '</summary><p>' . esc_html( $item[2] ) . '</p></details>';
+            $first = false;
         }
         $html .= '</div>';
     }
-    return $html . '<p class="aqara-demo-note">Sample answers. Replace with official Aqara guidance.</p></div>';
+
+    if ( $is_sample && get_theme_mod( 'nexora_faq_sample_note', true ) ) {
+        $html .= '<p class="aqara-demo-note">' . esc_html__( 'Sample answers. Replace with official Aqara guidance.', 'nexora-trade' ) . '</p>';
+    }
+
+    $html .= '</div>';
+    return apply_filters( 'aqara_faq_output', $html, $items, $atts );
 }
 add_shortcode( 'aqara_faq', 'aqara_faq_shortcode' );
 
