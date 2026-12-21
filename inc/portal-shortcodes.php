@@ -10,7 +10,8 @@ function nexora_latest_news_shortcode( $atts ) {
     $html = '<div class="nexora-news-list">';
     foreach ( $posts as $post_item ) {
         $excerpt = $post_item->post_excerpt ? $post_item->post_excerpt : $post_item->post_content;
-        $html .= '<a class="nexora-news-item" href="' . esc_url( get_permalink( $post_item ) ) . '"><span class="nexora-news-date"><strong>' . esc_html( get_the_date( 'd', $post_item ) ) . '</strong><small>' . esc_html( strtoupper( get_the_date( 'M', $post_item ) ) ) . '</small></span><span class="nexora-news-copy"><small>PARTNER NEWS</small><strong>' . esc_html( get_the_title( $post_item ) ) . '</strong><span>' . esc_html( wp_trim_words( wp_strip_all_tags( $excerpt ), 14 ) ) . '</span></span><span class="nexora-news-arrow" aria-hidden="true">↗</span></a>';
+        $thumb = has_post_thumbnail( $post_item ) ? '<span class="nexora-news-thumb">' . get_the_post_thumbnail( $post_item, 'thumbnail' ) . '</span>' : '';
+        $html .= '<a class="nexora-news-item" href="' . esc_url( get_permalink( $post_item ) ) . '"><span class="nexora-news-date"><strong>' . esc_html( get_the_date( 'd', $post_item ) ) . '</strong><small>' . esc_html( strtoupper( get_the_date( 'M', $post_item ) ) ) . '</small></span>' . $thumb . '<span class="nexora-news-copy"><small>PARTNER NEWS</small><strong>' . esc_html( get_the_title( $post_item ) ) . '</strong><span>' . esc_html( wp_trim_words( wp_strip_all_tags( $excerpt ), 14 ) ) . '</span></span><span class="nexora-news-arrow" aria-hidden="true">↗</span></a>';
     }
     return $html . '</div>';
 }
